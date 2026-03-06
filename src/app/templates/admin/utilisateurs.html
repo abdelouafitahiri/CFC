@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Utilisateurs — Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4" data-aos="fade-down">
+    <div class="section-header mb-0">
+        <div class="section-icon" style="background:linear-gradient(135deg,#4f46e5,#7c3aed);">
+            <i class="bi bi-people"></i>
+        </div>
+        <h2 class="mb-0">Utilisateurs</h2>
+    </div>
+    <a href="{{ url_for('admin.creer_admin_etablissement') }}" class="btn btn-success btn-pill">
+        <i class="bi bi-person-plus me-1"></i> Créer un admin
+    </a>
+</div>
+
+<table class="table cfc-table" data-aos="fade-up">
+    <thead>
+        <tr><th>Nom</th><th>Email</th><th>Rôles</th><th>Établissement</th><th>Statut</th></tr>
+    </thead>
+    <tbody>
+        {% for u in utilisateurs %}
+        <tr>
+            <td class="fw-semibold">{{ u.nom_complet }}</td>
+            <td style="font-size:.88rem;color:var(--cfc-gray);">{{ u.email }}</td>
+            <td>
+                {% for r in u.roles %}
+                    <span class="badge" style="background:rgba(79,70,229,.1);color:var(--cfc-primary);">{{ r.type.value }}</span>
+                {% endfor %}
+            </td>
+            <td>{{ u.etablissement.nom if u.etablissement else '<span class="text-muted">—</span>'|safe }}</td>
+            <td>
+                {% if u.actif %}
+                    <span class="badge badge-acceptee"><i class="bi bi-check-circle me-1"></i>Actif</span>
+                {% else %}
+                    <span class="badge badge-refusee"><i class="bi bi-x-circle me-1"></i>Inactif</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

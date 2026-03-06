@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Connexion — CFC{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-md-5 col-lg-4">
+        <div class="text-center mb-4" data-aos="fade-down">
+            <div style="width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,var(--cfc-primary),var(--cfc-secondary));display:inline-flex;align-items:center;justify-content:center;margin-bottom:1rem;">
+                <i class="bi bi-person-fill" style="font-size:1.5rem;color:#fff;"></i>
+            </div>
+            <h3 class="fw-bold">Bienvenue</h3>
+            <p class="text-muted" style="font-size:.9rem;">Connectez-vous à votre espace CFC</p>
+        </div>
+
+        <div class="card cfc-card-static" data-aos="fade-up">
+            <div class="card-body p-4">
+                <form method="POST" action="{{ url_for('auth.login') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Adresse email</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent border-end-0"><i class="bi bi-envelope text-muted"></i></span>
+                            <input type="email" class="form-control border-start-0" id="email" name="email"
+                                   required autofocus placeholder="votre@email.com">
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="mot_de_passe" class="form-label">Mot de passe</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent border-end-0"><i class="bi bi-lock text-muted"></i></span>
+                            <input type="password" class="form-control border-start-0" id="mot_de_passe"
+                                   name="mot_de_passe" required placeholder="••••••••">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 btn-pill py-2">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Se connecter
+                    </button>
+                </form>
+
+                <div class="divider"></div>
+                <p class="text-center text-muted mb-0" style="font-size:.88rem;">
+                    Pas encore de compte ?
+                    <a href="{{ url_for('auth.inscription') }}" class="fw-semibold" style="color:var(--cfc-primary);">Créer un compte</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

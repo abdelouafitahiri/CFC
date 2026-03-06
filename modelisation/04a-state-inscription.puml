@@ -1,0 +1,99 @@
+@startuml 04a-EtatInscription
+' =============================================================
+' Diagramme d'États : Cycle de vie d'une Inscription
+' =============================================================
+
+title Diagramme d'États \u2014 Cycle de vie d'une Inscription
+
+skinparam state {
+    BackgroundColor #FAFAFA
+    BorderColor #333333
+    ArrowColor #FF9800
+    StartColor #4CAF50
+    EndColor #F44336
+}
+
+[*] --> PRE_INSCRIPTION : Candidat se pré-inscrit
+
+state "PRE_INSCRIPTION" as PRE_INSCRIPTION #FFF9C4 {
+    state "En attente du dossier" as WAITING_FILE
+}
+note right of PRE_INSCRIPTION
+  Le candidat a exprimé son intérêt
+  pour une formation. Il doit maintenant
+  compléter et soumettre son dossier.
+  ----
+  **Condition d'entrée :**
+  - Formation publiée
+  - Période d'inscription ouverte
+end note
+
+PRE_INSCRIPTION --> DOSSIER_SOUMIS : Candidat soumet le dossier\n+ documents joints
+
+PRE_INSCRIPTION --> REFUSEE : Fermeture automatique\ndes inscriptions\n(dossier non soumis)
+
+state "DOSSIER_SOUMIS" as DOSSIER_SOUMIS #BBDEFB
+note right of DOSSIER_SOUMIS
+  Le dossier complet a été déposé.
+  L'admin d'établissement peut
+  maintenant l'examiner.
+  ----
+  **Notification :** Admin alerté
+end note
+
+DOSSIER_SOUMIS --> EN_COURS_VALIDATION : Admin commence l'examen
+
+state "EN_COURS_VALIDATION" as EN_COURS_VALIDATION #E1BEE7
+note right of EN_COURS_VALIDATION
+  L'admin d'établissement examine
+  le dossier et les documents.
+  Il peut accepter ou refuser.
+end note
+
+EN_COURS_VALIDATION --> ACCEPTEE : Admin valide
+EN_COURS_VALIDATION --> REFUSEE : Admin refuse\n[motif obligatoire]
+
+state "ACCEPTEE" as ACCEPTEE #C8E6C9
+note right of ACCEPTEE
+  Le candidat est accepté.
+  Il doit confirmer son inscription
+  (ex: paiement des frais).
+  ----
+  **Notification :** Candidat notifié
+end note
+
+ACCEPTEE --> INSCRIT : Candidat confirme\n(paiement / confirmation finale)
+
+state "REFUSEE" as REFUSEE #FFCDD2
+note left of REFUSEE
+  Le dossier est refusé.
+  Le motif est communiqué
+  au candidat par notification.
+  ----
+  **Notification :** Candidat notifié
+  avec motif de refus
+end note
+
+REFUSEE --> [*] : Fin du processus
+
+state "INSCRIT" as INSCRIT #A5D6A7
+note right of INSCRIT
+  Le candidat est officiellement
+  inscrit à la formation.
+  État final positif.
+end note
+
+INSCRIT --> [*] : Fin du processus
+
+' === Légende ===
+legend bottom
+  |= État |= Description |
+  | PRE_INSCRIPTION | Intérêt exprimé, dossier en attente |
+  | DOSSIER_SOUMIS | Dossier complet déposé |
+  | EN_COURS_VALIDATION | En cours d'examen par l'admin |
+  | ACCEPTEE | Candidature acceptée |
+  | REFUSEE | Candidature refusée |
+  | INSCRIT | Inscription confirmée |
+endlegend
+
+@enduml

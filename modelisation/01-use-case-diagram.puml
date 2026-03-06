@@ -1,0 +1,156 @@
+@startuml 01-DiagrammeCasUtilisation
+' =============================================================
+' Diagramme de Cas d'Utilisation
+' Centre de Formation Continue (CFC)
+' =============================================================
+
+title Diagramme de Cas d'Utilisation\nCentre de Formation Continue (CFC)
+
+skinparam actorStyle awesome
+skinparam packageStyle rectangle
+skinparam usecase {
+    BackgroundColor<<admin>> #E8F5E9
+    BackgroundColor<<coord>> #E3F2FD
+    BackgroundColor<<candidat>> #FFF3E0
+    BackgroundColor<<super>> #FCE4EC
+    BackgroundColor<<system>> #F3E5F5
+}
+
+' ===== ACTEURS =====
+actor "Super Admin" as SA #FF5722
+actor "Admin Établissement" as AE #4CAF50
+actor "Coordinateur" as CO #2196F3
+actor "Candidat" as CA #FF9800
+actor "Système" as SYS #9C27B0
+
+' ===== PACKAGE GESTION COMPTES =====
+rectangle "Gestion des Comptes" {
+    usecase "Se connecter" as UC_LOGIN
+    usecase "Se déconnecter" as UC_LOGOUT
+    usecase "Créer un compte candidat" as UC_REGISTER
+    usecase "Gérer son profil" as UC_PROFILE
+    usecase "Réinitialiser mot de passe" as UC_RESET_PWD
+}
+
+' ===== PACKAGE SUPER ADMIN =====
+rectangle "Administration Globale" {
+    usecase "Gérer les établissements" as UC_MANAGE_INSTIT <<super>>
+    usecase "Gérer les admins d'établissement" as UC_MANAGE_ADMINS <<super>>
+    usecase "Configurer l'année universitaire" as UC_CONFIG_YEAR <<super>>
+    usecase "Configurer paramètres globaux" as UC_CONFIG_GLOBAL <<super>>
+    usecase "Consulter reporting global" as UC_REPORTING <<super>>
+    usecase "Voir toutes les formations" as UC_VIEW_ALL <<super>>
+}
+
+' ===== PACKAGE ADMIN ETABLISSEMENT =====
+rectangle "Gestion des Formations" {
+    usecase "Créer une formation" as UC_CREATE_FORM <<admin>>
+    usecase "Modifier une formation" as UC_EDIT_FORM <<admin>>
+    usecase "Publier une formation" as UC_PUBLISH_FORM <<admin>>
+    usecase "Archiver une formation" as UC_ARCHIVE_FORM <<admin>>
+    usecase "Assigner un coordinateur" as UC_ASSIGN_COORD <<admin>>
+    usecase "Consulter statistiques établissement" as UC_STATS_INSTIT <<admin>>
+}
+
+' ===== PACKAGE COORDINATEUR =====
+rectangle "Gestion des Inscriptions (Coordinateur)" {
+    usecase "Ouvrir les inscriptions" as UC_OPEN_REG <<coord>>
+    usecase "Fermer les inscriptions" as UC_CLOSE_REG <<coord>>
+    usecase "Définir période d'inscription" as UC_SET_PERIOD <<coord>>
+    usecase "Consulter les candidatures" as UC_VIEW_APPS <<coord>>
+}
+
+' ===== PACKAGE ADMIN VALIDATION =====
+rectangle "Validation des Inscriptions" {
+    usecase "Consulter les dossiers soumis" as UC_REVIEW_FILES <<admin>>
+    usecase "Valider une inscription" as UC_APPROVE <<admin>>
+    usecase "Refuser une inscription" as UC_REJECT <<admin>>
+}
+
+' ===== PACKAGE CANDIDAT =====
+rectangle "Espace Candidat" {
+    usecase "Consulter le catalogue" as UC_BROWSE <<candidat>>
+    usecase "Se pré-inscrire" as UC_PREREG <<candidat>>
+    usecase "Déposer un dossier" as UC_SUBMIT <<candidat>>
+    usecase "Suivre l'état inscription" as UC_TRACK <<candidat>>
+    usecase "Recevoir des notifications" as UC_NOTIF <<candidat>>
+}
+
+' ===== PACKAGE SYSTÈME =====
+rectangle "Automatisation" {
+    usecase "Fermer inscriptions auto." as UC_AUTO_CLOSE <<system>>
+    usecase "Envoyer notifications auto." as UC_AUTO_NOTIF <<system>>
+}
+
+' ===== ASSOCIATIONS =====
+' --- Tous les acteurs humains ---
+SA --> UC_LOGIN
+AE --> UC_LOGIN
+CO --> UC_LOGIN
+CA --> UC_LOGIN
+SA --> UC_LOGOUT
+AE --> UC_LOGOUT
+CO --> UC_LOGOUT
+CA --> UC_LOGOUT
+CA --> UC_REGISTER
+SA --> UC_PROFILE
+AE --> UC_PROFILE
+CO --> UC_PROFILE
+CA --> UC_PROFILE
+SA --> UC_RESET_PWD
+AE --> UC_RESET_PWD
+CO --> UC_RESET_PWD
+CA --> UC_RESET_PWD
+
+' --- Super Admin ---
+SA --> UC_MANAGE_INSTIT
+SA --> UC_MANAGE_ADMINS
+SA --> UC_CONFIG_YEAR
+SA --> UC_CONFIG_GLOBAL
+SA --> UC_REPORTING
+SA --> UC_VIEW_ALL
+
+' --- Admin Établissement ---
+AE --> UC_CREATE_FORM
+AE --> UC_EDIT_FORM
+AE --> UC_PUBLISH_FORM
+AE --> UC_ARCHIVE_FORM
+AE --> UC_ASSIGN_COORD
+AE --> UC_STATS_INSTIT
+AE --> UC_REVIEW_FILES
+AE --> UC_APPROVE
+AE --> UC_REJECT
+
+' --- Coordinateur ---
+CO --> UC_OPEN_REG
+CO --> UC_CLOSE_REG
+CO --> UC_SET_PERIOD
+CO --> UC_VIEW_APPS
+
+' --- Candidat ---
+CA --> UC_BROWSE
+CA --> UC_PREREG
+CA --> UC_SUBMIT
+CA --> UC_TRACK
+CA --> UC_NOTIF
+
+' --- Système ---
+SYS --> UC_AUTO_CLOSE
+SYS --> UC_AUTO_NOTIF
+
+' ===== RELATIONS INCLUDE / EXTEND =====
+UC_PREREG ..> UC_BROWSE : <<include>>
+UC_SUBMIT ..> UC_PREREG : <<include>>
+UC_OPEN_REG ..> UC_SET_PERIOD : <<include>>
+UC_APPROVE ..> UC_REVIEW_FILES : <<include>>
+UC_REJECT ..> UC_REVIEW_FILES : <<include>>
+UC_AUTO_CLOSE ..> UC_AUTO_NOTIF : <<include>>
+
+UC_PREREG <.. UC_NOTIF : <<extend>>\n(notification envoyée)
+UC_APPROVE <.. UC_NOTIF : <<extend>>\n(notification envoyée)
+UC_REJECT <.. UC_NOTIF : <<extend>>\n(notification envoyée)
+
+' ===== HÉRITAGE =====
+SA --|> AE : <<peut agir\ncomme>>
+
+@enduml

@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}{{ formation.intitule }} — CFC{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" data-aos="fade-down">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('main.catalogue') }}">Catalogue</a></li>
+        <li class="breadcrumb-item active">{{ formation.intitule }}</li>
+    </ol>
+</nav>
+
+<div class="row g-4">
+    <div class="col-lg-8" data-aos="fade-up">
+        <div class="card cfc-card-static">
+            <div class="card-body p-4">
+                <div class="d-flex gap-2 mb-3">
+                    <span class="badge badge-publiee"><i class="bi bi-check-circle me-1"></i>Publiée</span>
+                    {% if formation.inscriptions_ouvertes %}
+                    <span class="badge badge-ouvert"><i class="bi bi-door-open me-1"></i>Inscriptions ouvertes</span>
+                    {% endif %}
+                </div>
+                <h2 class="fw-bold mb-2">{{ formation.intitule }}</h2>
+                <p class="text-muted mb-4" style="font-size:.9rem;">
+                    <i class="bi bi-building me-1"></i> {{ formation.etablissement.nom }}
+                </p>
+
+                {% if formation.description %}
+                <div class="mb-4">
+                    <h6 class="fw-bold text-uppercase" style="font-size:.78rem;letter-spacing:.06em;color:var(--cfc-gray);">
+                        <i class="bi bi-text-paragraph me-1"></i> Description
+                    </h6>
+                    <p style="font-size:.95rem;">{{ formation.description }}</p>
+                </div>
+                {% endif %}
+
+                {% if formation.objectifs %}
+                <div class="mb-4">
+                    <h6 class="fw-bold text-uppercase" style="font-size:.78rem;letter-spacing:.06em;color:var(--cfc-gray);">
+                        <i class="bi bi-bullseye me-1"></i> Objectifs
+                    </h6>
+                    <p style="font-size:.95rem;">{{ formation.objectifs }}</p>
+                </div>
+                {% endif %}
+
+                {% if formation.conditions_admission %}
+                <div class="mb-4">
+                    <h6 class="fw-bold text-uppercase" style="font-size:.78rem;letter-spacing:.06em;color:var(--cfc-gray);">
+                        <i class="bi bi-clipboard-check me-1"></i> Conditions d'admission
+                    </h6>
+                    <p style="font-size:.95rem;">{{ formation.conditions_admission }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4" data-aos="fade-up" data-aos-delay="100">
+        <!-- Informations pratiques -->
+        <div class="card cfc-card-static mb-4">
+            <div class="card-body p-4">
+                <h6 class="fw-bold mb-3" style="font-size:.9rem;">
+                    <i class="bi bi-info-circle me-1" style="color:var(--cfc-primary);"></i> Informations pratiques
+                </h6>
+                <div class="d-flex flex-column gap-3">
+                    {% if formation.duree %}
+                    <div class="d-flex align-items-center gap-3">
+                        <div style="width:40px;height:40px;border-radius:10px;background:rgba(79,70,229,.08);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <i class="bi bi-clock" style="color:var(--cfc-primary);"></i>
+                        </div>
+                        <div>
+                            <div style="font-size:.75rem;color:var(--cfc-gray);">Durée</div>
+                            <div class="fw-semibold" style="font-size:.9rem;">{{ formation.duree }}</div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% if formation.frais_inscription %}
+                    <div class="d-flex align-items-center gap-3">
+                        <div style="width:40px;height:40px;border-radius:10px;background:rgba(245,158,11,.08);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <i class="bi bi-cash" style="color:var(--cfc-warning);"></i>
+                        </div>
+                        <div>
+                            <div style="font-size:.75rem;color:var(--cfc-gray);">Frais</div>
+                            <div class="fw-semibold" style="font-size:.9rem;">{{ formation.frais_inscription }} MAD</div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% if formation.nombre_places %}
+                    <div class="d-flex align-items-center gap-3">
+                        <div style="width:40px;height:40px;border-radius:10px;background:rgba(14,165,233,.08);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <i class="bi bi-people" style="color:var(--cfc-secondary);"></i>
+                        </div>
+                        <div>
+                            <div style="font-size:.75rem;color:var(--cfc-gray);">Places disponibles</div>
+                            <div class="fw-semibold" style="font-size:.9rem;">{{ formation.places_restantes }}/{{ formation.nombre_places }}</div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Inscription -->
+        <div class="card cfc-card-static" style="border-top: 3px solid var(--cfc-primary);">
+            <div class="card-body p-4 text-center">
+                {% if formation.inscriptions_ouvertes %}
+                    <div class="d-flex align-items-center justify-content-center gap-2 mb-2" style="color:var(--cfc-success);">
+                        <i class="bi bi-door-open" style="font-size:1.2rem;"></i>
+                        <span class="fw-bold">Inscriptions ouvertes</span>
+                    </div>
+                    {% if formation.periode_inscription %}
+                    <p class="text-muted mb-3" style="font-size:.82rem;">
+                        <i class="bi bi-calendar3 me-1"></i>
+                        Du {{ formation.periode_inscription.date_ouverture.strftime('%d/%m/%Y') }}
+                        au {{ formation.periode_inscription.date_fermeture.strftime('%d/%m/%Y') }}
+                    </p>
+                    {% endif %}
+
+                    {% if current_user.is_authenticated and current_user.is_candidat %}
+                        <form method="POST"
+                              action="{{ url_for('candidat.preinscrire', formation_id=formation.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-primary w-100 btn-pill py-2">
+                                <i class="bi bi-pencil-square me-1"></i> Se pré-inscrire
+                            </button>
+                        </form>
+                    {% elif not current_user.is_authenticated %}
+                        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary w-100 btn-pill py-2">
+                            <i class="bi bi-box-arrow-in-right me-1"></i> Se connecter pour s'inscrire
+                        </a>
+                    {% endif %}
+                {% else %}
+                    <div class="text-muted">
+                        <i class="bi bi-door-closed" style="font-size:1.5rem;opacity:.5;"></i>
+                        <p class="mt-2 mb-0 fw-medium">Inscriptions fermées</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

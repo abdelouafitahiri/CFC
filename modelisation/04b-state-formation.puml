@@ -1,0 +1,107 @@
+@startuml 04b-EtatFormation
+' =============================================================
+' Diagramme d'États : Cycle de vie d'une Formation
+' vis-à-vis des inscriptions
+' =============================================================
+
+title Diagramme d'États \u2014 Cycle de vie d'une Formation\nvis-à-vis des Inscriptions
+
+skinparam state {
+    BackgroundColor #FAFAFA
+    BorderColor #333333
+    ArrowColor #2196F3
+    StartColor #4CAF50
+    EndColor #F44336
+}
+
+[*] --> BROUILLON : Admin crée la formation
+
+state "BROUILLON" as BROUILLON #FFF9C4 {
+    state "Configuration en cours" as CONFIGURING
+}
+note right of BROUILLON
+  La formation est en cours
+  de création/modification.
+  Non visible par les candidats.
+  ----
+  **Actions autorisées :**
+  - Admin : modifier, publier
+  - Admin : assigner coordinateur
+end note
+
+BROUILLON --> PUBLIEE : Admin publie la formation\n[toutes les infos remplies]
+
+state "PUBLIEE" as PUBLIEE #C8E6C9 {
+
+    state "Inscriptions fermées" as INS_FERMEES
+    state "Inscriptions ouvertes" as INS_OUVERTES
+
+    [*] --> INS_FERMEES : Par défaut,\ninscriptions fermées
+
+    INS_FERMEES --> INS_OUVERTES : Coordinateur ouvre les inscriptions\n[dateOuverture, dateFermeture définies]
+
+    INS_OUVERTES --> INS_FERMEES : Coordinateur ferme manuellement
+
+    INS_OUVERTES --> INS_FERMEES : Fermeture automatique\n[date_fermeture atteinte]
+
+    INS_OUVERTES --> INS_OUVERTES : Candidats s'inscrivent
+    note right of INS_OUVERTES
+      **Condition pour inscription :**
+      - etat = PUBLIEE
+      - inscriptions_ouvertes = true
+      - NOW() entre dateOuverture
+        et dateFermeture
+      ----
+      Coordinateur peut :
+      - voir les candidatures
+      - modifier les dates
+    end note
+
+    INS_FERMEES --> INS_OUVERTES : Coordinateur rouvre\n(nouvelle période)
+}
+
+note right of PUBLIEE
+  La formation est visible
+  dans le catalogue public.
+  Les inscriptions peuvent
+  être ouvertes/fermées.
+  ----
+  **Actions autorisées :**
+  - Admin : modifier, archiver
+  - Coordinateur : gérer inscriptions
+  - Candidat : consulter, s'inscrire
+end note
+
+PUBLIEE --> BROUILLON : Admin dépublie\n[seulement si aucune\ninscription en cours]
+
+PUBLIEE --> ARCHIVEE : Admin archive la formation\n[après fin de la session]
+
+state "ARCHIVEE" as ARCHIVEE #FFCDD2 {
+    state "Consultation seule" as READONLY
+}
+note right of ARCHIVEE
+  La formation n'accepte
+  plus d'inscriptions.
+  Visible en historique
+  pour reporting.
+  ----
+  **Actions autorisées :**
+  - Tous : consultation seule
+  - Super Admin : reporting
+end note
+
+ARCHIVEE --> [*] : Fin du cycle
+
+ARCHIVEE --> PUBLIEE : Admin réactive\n[cas exceptionnel]
+
+' === Légende ===
+legend bottom
+  |= État |= Description |= Inscriptions possibles ? |
+  | BROUILLON | En cours de création | Non |
+  | PUBLIEE | Visible dans le catalogue | Si période ouverte |
+  | \u21b3 Insc. fermées | Publiée mais inscriptions fermées | Non |
+  | \u21b3 Insc. ouvertes | Publiée et inscriptions ouvertes | Oui |
+  | ARCHIVEE | Session terminée | Non |
+endlegend
+
+@enduml

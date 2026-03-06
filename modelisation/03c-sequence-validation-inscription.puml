@@ -1,0 +1,116 @@
+@startuml 03c-SequenceValidationInscription
+' =============================================================
+' Diagramme de Séquence C : Admin d'établissement valide/refuse
+' =============================================================
+
+title Séquence C \u2014 Admin d'établissement valide ou refuse une inscription
+
+skinparam sequence {
+    ArrowColor #4CAF50
+    LifeLineBorderColor #333333
+    ParticipantBackgroundColor #E8F5E9
+    ParticipantBorderColor #2E7D32
+}
+
+actor "Admin Établissement" as ADMIN #4CAF50
+participant "Interface Web" as UI
+participant "Contrôleur Inscription" as CTRL
+participant "Service Inscription" as SVC
+participant "Service Autorisation" as AUTH
+database "Base de Données" as DB
+participant "Service Notification" as NOTIF
+
+== Authentification ==
+ADMIN -> UI : Se connecter
+UI -> CTRL : POST /api/auth/login
+CTRL --> UI : Token JWT + rôle ADMIN_ETABLISSEMENT
+UI --> ADMIN : Tableau de bord Admin
+
+== Consulter les dossiers soumis ==
+ADMIN -> UI : Accéder aux "Inscriptions en attente"
+UI -> CTRL : GET /api/inscriptions?etat=DOSSIER_SOUMIS\n&etablissementId={adminEtabId}
+
+CTRL -> AUTH : verifierAccesEtablissement(adminId, etablissementId)
+AUTH -> DB : SELECT etablissement_id\nFROM utilisateur_etablissement\nWHERE utilisateur_id = ?
+DB --> AUTH : etablissement_id = 5
+AUTH --> CTRL : Accès autorisé
+
+CTRL -> SVC : getDossiersSoumis(etablissementId)
+SVC -> DB : SELECT i.* FROM inscription i\nJOIN formation f ON i.formation_id = f.id\nWHERE f.etablissement_id = ?\nAND i.etat = 'DOSSIER_SOUMIS'
+DB --> SVC : Liste des inscriptions
+SVC --> CTRL : List<Inscription>
+CTRL --> UI : Dossiers en attente
+UI --> ADMIN : Liste des dossiers soumis\n(avec documents joints)
+
+== Examiner un dossier ==
+ADMIN -> UI : Ouvrir le dossier du candidat "Jean Dupont"
+UI -> CTRL : GET /api/inscriptions/123
+CTRL -> SVC : getInscriptionDetails(123)
+SVC -> DB : SELECT * FROM inscription\nJOIN document ON ...\nJOIN utilisateur ON ...\nWHERE inscription.id = 123
+DB --> SVC : Détails complets
+SVC --> CTRL : InscriptionDetails
+CTRL --> UI : Détails + documents
+UI --> ADMIN : Dossier complet affiché\n(infos candidat + documents + historique)
+
+' --- Passage en validation ---
+ADMIN -> UI : Cliquer "Commencer la validation"
+UI -> CTRL : PUT /api/inscriptions/123/en-cours-validation
+CTRL -> SVC : passerEnValidation(123, adminId)
+SVC -> DB : UPDATE inscription\nSET etat = 'EN_COURS_VALIDATION'\nWHERE id = 123
+DB --> SVC : OK
+SVC --> CTRL : OK
+CTRL --> UI : HTTP 200 — En cours de validation
+UI --> ADMIN : État mis à jour
+
+== Décision : Accepter ou Refuser ==
+
+alt Accepter
+    ADMIN -> UI : Cliquer "Accepter"\n+ ajouter commentaire
+    UI -> CTRL : PUT /api/inscriptions/123/valider
+    note right
+      { "commentaire": "Dossier complet,\nprofil excellent" }
+    end note
+
+    CTRL -> AUTH : verifierPermission(adminId, "VALIDER_INSCRIPTION")
+    AUTH --> CTRL : Permission accordée
+
+    CTRL -> SVC : validerInscription(123, adminId, commentaire)
+    SVC -> DB : UPDATE inscription\nSET etat = 'ACCEPTEE',\ndate_validation = NOW(),\nvalideur_id = ?,\ncommentaire = ?\nWHERE id = 123
+    DB --> SVC : OK
+
+    ' --- Notification candidat ---
+    SVC -> NOTIF : notifierDecision(inscription, "ACCEPTEE")
+    NOTIF -> DB : INSERT INTO notification\n(destinataire=candidat_id,\ntype=INSCRIPTION_ACCEPTEE,\nmessage="Votre candidature\nà la formation X\na été acceptée")
+    DB --> NOTIF : OK
+    NOTIF --> SVC : Notification envoyée
+
+    SVC --> CTRL : Inscription acceptée
+    CTRL --> UI : HTTP 200 \u2014 Inscription acceptée
+    UI --> ADMIN : Inscription acceptée\nCandidat notifié
+
+else Refuser
+    ADMIN -> UI : Cliquer "Refuser"\n+ saisir motif de refus
+    UI -> CTRL : PUT /api/inscriptions/123/refuser
+    note right
+      { "motifRefus": "Documents\nincomplets : manque\nle diplôme bac+3" }
+    end note
+
+    CTRL -> AUTH : verifierPermission(adminId, "REFUSER_INSCRIPTION")
+    AUTH --> CTRL : Permission accordée
+
+    CTRL -> SVC : refuserInscription(123, adminId, motifRefus)
+    SVC -> DB : UPDATE inscription\nSET etat = 'REFUSEE',\ndate_validation = NOW(),\nvalideur_id = ?,\nmotif_refus = ?\nWHERE id = 123
+    DB --> SVC : OK
+
+    ' --- Notification candidat ---
+    SVC -> NOTIF : notifierDecision(inscription, "REFUSEE")
+    NOTIF -> DB : INSERT INTO notification\n(destinataire=candidat_id,\ntype=INSCRIPTION_REFUSEE,\nmessage="Votre candidature\na été refusée.\nMotif : ...")
+    DB --> NOTIF : OK
+    NOTIF --> SVC : Notification envoyée
+
+    SVC --> CTRL : Inscription refusée
+    CTRL --> UI : HTTP 200 \u2014 Inscription refusée
+    UI --> ADMIN : Inscription refusée\nCandidat notifié avec motif
+end
+
+@enduml

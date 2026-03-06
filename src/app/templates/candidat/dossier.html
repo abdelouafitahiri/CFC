@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Mon dossier — Candidat{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" data-aos="fade-down">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('candidat.dashboard') }}">Mon espace</a></li>
+        <li class="breadcrumb-item active">Dossier : {{ inscription.formation.intitule }}</li>
+    </ol>
+</nav>
+
+<div class="mb-4" data-aos="fade-down">
+    <h3 class="fw-bold mb-2"><i class="bi bi-folder2-open me-2" style="color:var(--cfc-primary);"></i>Mon dossier d'inscription</h3>
+    <div class="d-flex flex-wrap gap-3" style="font-size:.9rem;color:var(--cfc-gray);">
+        <span><i class="bi bi-journal-text me-1"></i><strong>Formation :</strong> {{ inscription.formation.intitule }}</span>
+        <span>•</span>
+        <span><strong>État :</strong> <span class="badge badge-preinscription">{{ inscription.etat.value }}</span></span>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7" data-aos="fade-up">
+        <!-- Documents actuels -->
+        <div class="card cfc-card-static">
+            <div class="card-body p-4">
+                <h6 class="fw-bold text-uppercase mb-3" style="font-size:.78rem;letter-spacing:.06em;color:var(--cfc-gray);">
+                    <i class="bi bi-paperclip me-1"></i> Documents joints
+                </h6>
+                {% for doc in documents %}
+                <div class="d-flex align-items-center gap-3 p-3 rounded-3 mb-2" style="background:var(--cfc-light);">
+                    <div style="width:40px;height:40px;border-radius:10px;background:rgba(79,70,229,.08);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        <i class="bi bi-file-earmark-text" style="color:var(--cfc-primary);"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <div class="fw-semibold" style="font-size:.9rem;">{{ doc.type_document or 'Document' }}</div>
+                        <div style="font-size:.8rem;color:var(--cfc-gray);">{{ doc.nom_original }} — {{ (doc.taille / 1024)|round(1) }} Ko</div>
+                    </div>
+                    {% if inscription.etat.value == 'PRE_INSCRIPTION' %}
+                    <form method="POST" action="{{ url_for('candidat.supprimer_document', document_id=doc.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="btn btn-ghost btn-sm text-danger" title="Supprimer">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+                {% else %}
+                <div class="empty-state py-3">
+                    <i class="bi bi-paperclip" style="font-size:2rem;"></i>
+                    <p class="mb-0">Aucun document ajouté.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5" data-aos="fade-up" data-aos-delay="100">
+        {% if inscription.etat.value == 'PRE_INSCRIPTION' %}
+        <!-- Upload document -->
+        <div class="card cfc-card-static mb-4" style="border-top:3px solid var(--cfc-secondary);">
+            <div class="card-body p-4">
+                <h6 class="fw-bold mb-3"><i class="bi bi-upload me-1" style="color:var(--cfc-secondary);"></i> Ajouter un document</h6>
+                <form method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="upload">
+
+                    <div class="mb-3">
+                        <label class="form-label">Type de document</label>
+                        <select class="form-select" name="type_document">
+                            <option value="CV">CV</option>
+                            <option value="Diplôme">Diplôme</option>
+                            <option value="Relevé de notes">Relevé de notes</option>
+                            <option value="Lettre de motivation">Lettre de motivation</option>
+                            <option value="Pièce d'identité">Pièce d'identité</option>
+                            <option value="Autre">Autre</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Fichier *</label>
+                        <input type="file" class="form-control" name="document" required
+                               accept=".pdf,.png,.jpg,.jpeg,.doc,.docx">
+                        <div class="form-text"><i class="bi bi-info-circle me-1"></i>Formats : PDF, PNG, JPG, DOC, DOCX (max 16 Mo)</div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 btn-pill">
+                        <i class="bi bi-upload me-1"></i> Ajouter
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Submit dossier -->
+        <div class="card cfc-card-static" style="border-top:3px solid var(--cfc-success);">
+            <div class="card-body p-4 text-center">
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="soumettre">
+                    <p class="text-muted mb-3" style="font-size:.88rem;">
+                        <i class="bi bi-exclamation-circle me-1"></i>
+                        Après soumission, vous ne pourrez plus modifier votre dossier.
+                    </p>
+                    <button type="submit" class="btn btn-success w-100 btn-pill py-2"
+                            {% if documents|length == 0 %}disabled{% endif %}>
+                        <i class="bi bi-send me-1"></i> Soumettre mon dossier
+                    </button>
+                    {% if documents|length == 0 %}
+                    <p class="text-danger mt-2 mb-0" style="font-size:.82rem;"><i class="bi bi-exclamation-triangle me-1"></i>Ajoutez au moins un document.</p>
+                    {% endif %}
+                </form>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

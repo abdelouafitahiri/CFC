@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ formation.intitule }} — CFC{% endblock %}
+{% block content %}
+<div class="card cfc-card-static" data-aos="fade-up">
+    <div class="card-body p-4">
+        <h2 class="fw-bold mb-2">{{ formation.intitule }}</h2>
+        <p style="font-size:.9rem;color:var(--cfc-gray);"><i class="bi bi-building me-1"></i> {{ formation.etablissement.nom }}</p>
+        <div class="divider"></div>
+        {% if formation.description %}<p>{{ formation.description }}</p>{% endif %}
+        {% if formation.objectifs %}
+        <h6 class="fw-bold text-uppercase" style="font-size:.78rem;letter-spacing:.06em;color:var(--cfc-gray);"><i class="bi bi-bullseye me-1"></i>Objectifs</h6>
+        <p>{{ formation.objectifs }}</p>
+        {% endif %}
+        {% if formation.conditions_admission %}
+        <h6 class="fw-bold text-uppercase" style="font-size:.78rem;letter-spacing:.06em;color:var(--cfc-gray);"><i class="bi bi-clipboard-check me-1"></i>Conditions</h6>
+        <p>{{ formation.conditions_admission }}</p>
+        {% endif %}
+        {% if formation.inscriptions_ouvertes and current_user.is_authenticated and current_user.is_candidat %}
+        <div class="divider"></div>
+        <form method="POST" action="{{ url_for('candidat.preinscrire', formation_id=formation.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-primary btn-pill"><i class="bi bi-pencil-square me-1"></i> Se pré-inscrire</button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Établissements — Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="bi bi-building"></i> Établissements</h2>
+    <a href="{{ url_for('admin.creer_etablissement') }}" class="btn btn-success">
+        <i class="bi bi-plus-circle"></i> Nouvel établissement
+    </a>
+</div>
+
+<table class="table table-striped">
+    <thead>
+        <tr><th>Code</th><th>Nom</th><th>Email</th><th>Formations</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+        {% for etab in etablissements %}
+        <tr>
+            <td><strong>{{ etab.code }}</strong></td>
+            <td>{{ etab.nom }}</td>
+            <td>{{ etab.email or '-' }}</td>
+            <td>{{ etab.formations.count() }}</td>
+            <td>
+                <a href="{{ url_for('admin.modifier_etablissement', etab_id=etab.id) }}"
+                   class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-pencil"></i> Modifier
+                </a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

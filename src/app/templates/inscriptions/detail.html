@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Détail inscription{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card cfc-card-static" data-aos="fade-up">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div style="width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,var(--cfc-primary),#7c3aed);display:flex;align-items:center;justify-content:center;">
+                        <i class="bi bi-journal-check" style="font-size:1.2rem;color:#fff;"></i>
+                    </div>
+                    <div>
+                        <h4 class="fw-bold mb-0">Inscription #{{ inscription.id }}</h4>
+                        <span class="badge" style="background:rgba(79,70,229,.1);color:var(--cfc-primary);">{{ inscription.etat.value }}</span>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div style="font-size:.78rem;color:var(--cfc-gray);">Formation</div>
+                        <div class="fw-semibold">{{ inscription.formation.intitule }}</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div style="font-size:.78rem;color:var(--cfc-gray);">Candidat</div>
+                        <div class="fw-semibold">{{ inscription.candidat.nom_complet }}</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div style="font-size:.78rem;color:var(--cfc-gray);">Date pré-inscription</div>
+                        <div class="fw-semibold">{{ inscription.date_preinscription.strftime('%d/%m/%Y %H:%M') }}</div>
+                    </div>
+                    {% if inscription.date_soumission %}
+                    <div class="col-md-6">
+                        <div style="font-size:.78rem;color:var(--cfc-gray);">Date soumission</div>
+                        <div class="fw-semibold">{{ inscription.date_soumission.strftime('%d/%m/%Y %H:%M') }}</div>
+                    </div>
+                    {% endif %}
+                    {% if inscription.date_decision %}
+                    <div class="col-md-6">
+                        <div style="font-size:.78rem;color:var(--cfc-gray);">Date décision</div>
+                        <div class="fw-semibold">{{ inscription.date_decision.strftime('%d/%m/%Y %H:%M') }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                {% if inscription.motif_refus %}
+                <div class="divider"></div>
+                <div class="p-3 rounded-3" style="background:rgba(239,68,68,.06);">
+                    <div style="font-size:.78rem;color:var(--cfc-danger);font-weight:600;"><i class="bi bi-exclamation-triangle me-1"></i>Motif de refus</div>
+                    <div style="font-size:.9rem;">{{ inscription.motif_refus }}</div>
+                </div>
+                {% endif %}
+
+                {% if inscription.commentaire %}
+                <div class="divider"></div>
+                <div class="p-3 rounded-3" style="background:rgba(14,165,233,.06);">
+                    <div style="font-size:.78rem;color:var(--cfc-secondary);font-weight:600;"><i class="bi bi-chat-text me-1"></i>Commentaire</div>
+                    <div style="font-size:.9rem;">{{ inscription.commentaire }}</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

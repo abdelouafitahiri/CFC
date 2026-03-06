@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Accueil — CFC USMS{% endblock %}
+
+{% block content %}
+</main>
+<!-- Hero (full width) -->
+<section class="hero-section">
+    <div class="hero-blob hero-blob-1"></div>
+    <div class="hero-blob hero-blob-2"></div>
+    <div class="container hero-content text-center">
+        <span class="tag-pill bg-white bg-opacity-25 text-white mb-3 d-inline-flex" data-aos="fade-down">
+            <i class="bi bi-mortarboard-fill me-1"></i> Université Sultan Moulay Slimane
+        </span>
+        <h1 class="mb-3" data-aos="fade-up">Centre de Formation<br>Continue</h1>
+        <p class="lead col-md-7 mx-auto mb-4" data-aos="fade-up" data-aos-delay="100">
+            Développez vos compétences avec nos programmes de formation continue.
+            Inscrivez-vous en ligne et boostez votre carrière.
+        </p>
+        <div class="d-flex gap-3 justify-content-center" data-aos="fade-up" data-aos-delay="200">
+            <a href="{{ url_for('main.catalogue') }}" class="btn btn-light btn-lg btn-pill px-4">
+                <i class="bi bi-grid-3x3-gap me-1"></i> Explorer le catalogue
+            </a>
+            {% if not current_user.is_authenticated %}
+            <a href="{{ url_for('auth.inscription') }}" class="btn btn-outline-light btn-lg btn-pill px-4">
+                <i class="bi bi-person-plus me-1"></i> Créer un compte
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+<main class="container my-4">
+
+<!-- Établissements -->
+<div class="mt-5 mb-5" data-aos="fade-up">
+    <div class="section-header">
+        <div class="section-icon" style="background: linear-gradient(135deg, #4f46e5, #7c3aed);">
+            <i class="bi bi-building"></i>
+        </div>
+        <h3>Nos Établissements</h3>
+        <div class="section-line"></div>
+    </div>
+    <div class="row g-4">
+        {% for etab in etablissements %}
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="{{ loop.index0 * 100 }}">
+            <div class="card h-100" style="border-left: 4px solid var(--cfc-primary);">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div style="width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,rgba(79,70,229,.1),rgba(124,58,237,.1));display:flex;align-items:center;justify-content:center;">
+                            <i class="bi bi-building" style="color:var(--cfc-primary);font-size:1.3rem;"></i>
+                        </div>
+                        <div>
+                            <h5 class="card-title mb-0 fw-bold">{{ etab.nom }}</h5>
+                            {% if etab.code %}<span class="text-muted" style="font-size:.8rem;">{{ etab.code }}</span>{% endif %}
+                        </div>
+                    </div>
+                    <p class="card-text text-muted" style="font-size:.9rem;">{{ etab.description or 'Établissement universitaire' }}</p>
+                    <a href="{{ url_for('main.catalogue', etablissement=etab.id) }}"
+                       class="btn btn-outline-primary btn-sm btn-pill">
+                        <i class="bi bi-arrow-right me-1"></i> Voir les formations
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12">
+            <div class="empty-state">
+                <i class="bi bi-building"></i>
+                <p>Aucun établissement disponible pour le moment.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Formations disponibles -->
+<div class="mb-5" data-aos="fade-up">
+    <div class="section-header">
+        <div class="section-icon" style="background: linear-gradient(135deg, #0ea5e9, #06b6d4);">
+            <i class="bi bi-journal-text"></i>
+        </div>
+        <h3>Formations disponibles</h3>
+        <div class="section-line"></div>
+        <a href="{{ url_for('main.catalogue') }}" class="btn btn-outline-primary btn-sm btn-pill">
+            Voir tout <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+    <div class="row g-4">
+        {% for formation in formations[:6] %}
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="{{ loop.index0 * 100 }}">
+            <div class="card h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex gap-2 mb-3">
+                        <span class="badge badge-publiee">
+                            <i class="bi bi-check-circle me-1"></i>Publiée
+                        </span>
+                        {% if formation.inscriptions_ouvertes %}
+                        <span class="badge badge-ouvert">
+                            <i class="bi bi-door-open me-1"></i>Inscriptions ouvertes
+                        </span>
+                        {% endif %}
+                    </div>
+                    <h5 class="card-title fw-bold mb-2">{{ formation.intitule }}</h5>
+                    <div class="d-flex flex-column gap-1 mb-3" style="font-size:.85rem; color:var(--cfc-gray);">
+                        <span><i class="bi bi-building me-2"></i>{{ formation.etablissement.nom }}</span>
+                        {% if formation.duree %}
+                        <span><i class="bi bi-clock me-2"></i>{{ formation.duree }}</span>
+                        {% endif %}
+                    </div>
+                    <a href="{{ url_for('main.detail_formation', formation_id=formation.id) }}"
+                       class="btn btn-primary btn-sm btn-pill">
+                        <i class="bi bi-eye me-1"></i> Découvrir
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12">
+            <div class="empty-state">
+                <i class="bi bi-journal-text"></i>
+                <p>Aucune formation disponible pour le moment.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

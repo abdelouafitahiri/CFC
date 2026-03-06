@@ -1,0 +1,123 @@
+@startuml 03b-SequencePreinscriptionCandidat
+' =============================================================
+' Diagramme de Séquence B : Candidat se pré-inscrit + soumet dossier
+' =============================================================
+
+title Séquence B \u2014 Candidat se pré-inscrit et soumet un dossier
+
+skinparam sequence {
+    ArrowColor #FF9800
+    LifeLineBorderColor #333333
+    ParticipantBackgroundColor #FFF3E0
+    ParticipantBorderColor #E65100
+}
+
+actor "Candidat" as CAND #FF9800
+participant "Interface Web" as UI
+participant "Contrôleur Catalogue" as CAT_CTRL
+participant "Contrôleur Inscription" as INS_CTRL
+participant "Service Inscription" as INS_SVC
+participant "Service Formation" as FORM_SVC
+participant "Service Document" as DOC_SVC
+database "Base de Données" as DB
+participant "Service Notification" as NOTIF
+
+== 1. Création de compte ==
+CAND -> UI : Créer un compte
+UI -> CAT_CTRL : POST /api/auth/register
+note right
+  { "nom": "Dupont",
+    "prenom": "Jean",
+    "email": "jean@email.com",
+    "motDePasse": "..." }
+end note
+CAT_CTRL -> DB : INSERT INTO utilisateur (role=CANDIDAT)
+DB --> CAT_CTRL : Utilisateur créé
+CAT_CTRL --> UI : HTTP 201 — Compte créé
+UI --> CAND : Compte créé, veuillez vous connecter
+
+== 2. Connexion ==
+CAND -> UI : Se connecter
+UI -> CAT_CTRL : POST /api/auth/login
+CAT_CTRL --> UI : Token JWT + rôle CANDIDAT
+UI --> CAND : Espace candidat
+
+== 3. Consultation du catalogue ==
+CAND -> UI : Consulter le catalogue des formations
+UI -> CAT_CTRL : GET /api/formations?etat=PUBLIEE
+CAT_CTRL -> FORM_SVC : getFormationsPubliees()
+FORM_SVC -> DB : SELECT * FROM formation\nWHERE etat = 'PUBLIEE'\nAND inscriptions_ouvertes = true
+DB --> FORM_SVC : Liste formations
+FORM_SVC --> CAT_CTRL : List<Formation>
+CAT_CTRL --> UI : Formations disponibles
+UI --> CAND : Catalogue affiché\n(avec état des inscriptions)
+
+== 4. Pré-inscription ==
+CAND -> UI : Sélectionner une formation\n+ cliquer "Se pré-inscrire"
+UI -> INS_CTRL : POST /api/inscriptions/pre-inscrire
+note right
+  { "formationId": 42 }
+end note
+
+INS_CTRL -> INS_SVC : preInscrire(candidatId, formationId)
+
+' --- Vérifications ---
+INS_SVC -> FORM_SVC : verifierEligibilite(formationId)
+FORM_SVC -> DB : SELECT etat, inscriptions_ouvertes,\ndate_ouverture, date_fermeture\nFROM formation f\nJOIN periode_inscription p ON f.id = p.formation_id\nWHERE f.id = ?
+DB --> FORM_SVC : etat=PUBLIEE, ouvertes=true,\ndates valides
+
+alt Inscriptions fermées ou formation non publiée
+    FORM_SVC --> INS_SVC : Erreur : inscriptions non disponibles
+    INS_SVC --> INS_CTRL : HTTP 400 — Inscription impossible
+    INS_CTRL --> UI : Inscriptions fermées
+    UI --> CAND : Erreur affichée
+else Inscriptions ouvertes
+    INS_SVC -> DB : SELECT COUNT(*) FROM inscription\nWHERE candidat_id = ? AND formation_id = ?
+    DB --> INS_SVC : count = 0 (pas de doublon)
+
+    INS_SVC -> DB : INSERT INTO inscription\n(candidat_id, formation_id,\netat='PRE_INSCRIPTION',\ndate_pre_inscription=NOW())
+    DB --> INS_SVC : Inscription créée (id=123)
+
+    INS_SVC -> NOTIF : notifierPreInscription(candidat, formation)
+    NOTIF -> DB : INSERT INTO notification
+    NOTIF --> INS_SVC : OK
+
+    INS_SVC --> INS_CTRL : Inscription id=123, etat=PRE_INSCRIPTION
+    INS_CTRL --> UI : HTTP 201 — Pré-inscription réussie
+    UI --> CAND : Pré-inscription confirmée\nVeuillez compléter votre dossier
+end
+
+== 5. Dépôt du dossier ==
+CAND -> UI : Remplir formulaire + joindre documents\n(CV, diplômes, lettre de motivation)
+UI -> INS_CTRL : POST /api/inscriptions/123/soumettre-dossier
+note right
+  multipart/form-data :
+  { documents: [cv.pdf, diplome.pdf],
+    informationsComplementaires: "..." }
+end note
+
+INS_CTRL -> INS_SVC : soumettreDossier(inscriptionId, documents)
+
+INS_SVC -> DB : SELECT etat FROM inscription WHERE id = 123
+DB --> INS_SVC : etat = PRE_INSCRIPTION
+
+INS_SVC -> DOC_SVC : sauvegarderDocuments(inscriptionId, files)
+loop Pour chaque document
+    DOC_SVC -> DB : INSERT INTO document\n(inscription_id, nom, type,\nchemin, date_depot)
+    DB --> DOC_SVC : Document sauvé
+end
+DOC_SVC --> INS_SVC : Documents sauvegardés
+
+INS_SVC -> DB : UPDATE inscription\nSET etat = 'DOSSIER_SOUMIS',\ndate_soumission = NOW()\nWHERE id = 123
+DB --> INS_SVC : OK
+
+' --- Notification à l'admin ---
+INS_SVC -> NOTIF : notifierDossierDepose(inscription)
+NOTIF -> DB : INSERT INTO notification\n(destinataire=ADMIN_ETABLISSEMENT,\ntype=DOSSIER_DEPOSE)
+NOTIF --> INS_SVC : OK
+
+INS_SVC --> INS_CTRL : Dossier soumis avec succès
+INS_CTRL --> UI : HTTP 200 — Dossier soumis
+UI --> CAND : Dossier soumis avec succès\nVous serez notifié de la décision
+
+@enduml

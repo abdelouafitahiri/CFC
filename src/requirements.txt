@@ -1,0 +1,30 @@
+# Centre de Formation Continue (CFC) — Python/Flask
+# Dépendances du projet
+
+Flask==3.0.0
+Flask-SQLAlchemy==3.1.1
+Flask-Migrate==4.0.5
+Flask-Login==0.6.3
+Flask-WTF==1.2.1
+Flask-Mail==0.9.1
+Flask-APScheduler==1.13.1
+
+# Base de données
+SQLAlchemy==2.0.23
+psycopg2-binary==2.9.9
+
+# Sécurité
+Flask-Bcrypt==1.0.1
+PyJWT==2.8.0
+email-validator==2.1.0
+
+# Formulaires & Validation
+WTForms==3.1.1
+
+# Utilitaires
+python-dotenv==1.0.0
+Werkzeug==3.0.1
+
+# Dev / Tests
+pytest==7.4.3
+pytest-flask==1.3.0

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Catalogue des formations — CFC{% endblock %}
+
+{% block content %}
+<div class="page-header" data-aos="fade-down">
+    <div class="section-header">
+        <div class="section-icon" style="background:linear-gradient(135deg,#0ea5e9,#06b6d4);">
+            <i class="bi bi-grid-3x3-gap"></i>
+        </div>
+        <h2>Catalogue des formations</h2>
+        <div class="section-line"></div>
+    </div>
+</div>
+
+<!-- Filtres -->
+<div class="mb-4 d-flex flex-wrap gap-2" data-aos="fade-up">
+    <a href="{{ url_for('main.catalogue') }}"
+       class="btn btn-sm btn-pill {{ 'btn-primary' if not filtre_etablissement else 'btn-outline-primary' }}">
+        <i class="bi bi-grid-3x3 me-1"></i> Tous
+    </a>
+    {% for etab in etablissements %}
+    <a href="{{ url_for('main.catalogue', etablissement=etab.id) }}"
+       class="btn btn-sm btn-pill {{ 'btn-primary' if filtre_etablissement == etab.id else 'btn-outline-primary' }}">
+        {{ etab.code }}
+    </a>
+    {% endfor %}
+</div>
+
+<!-- Liste -->
+<div class="row g-4">
+    {% for formation in formations %}
+    <div class="col-md-4" data-aos="fade-up" data-aos-delay="{{ loop.index0 * 80 }}">
+        <div class="card h-100">
+            <div class="card-body p-4">
+                <div class="d-flex gap-2 mb-3">
+                    <span class="badge badge-publiee"><i class="bi bi-check-circle me-1"></i>Publiée</span>
+                    {% if formation.inscriptions_ouvertes %}
+                    <span class="badge badge-ouvert">
+                        <i class="bi bi-door-open me-1"></i>Ouvert
+                    </span>
+                    {% endif %}
+                </div>
+                <h5 class="card-title fw-bold mb-3">{{ formation.intitule }}</h5>
+                <div class="d-flex flex-column gap-2 mb-3" style="font-size:.85rem;color:var(--cfc-gray);">
+                    <span><i class="bi bi-building me-2"></i>{{ formation.etablissement.nom }}</span>
+                    {% if formation.duree %}
+                    <span><i class="bi bi-clock me-2"></i>{{ formation.duree }}</span>
+                    {% endif %}
+                    {% if formation.frais_inscription %}
+                    <span><i class="bi bi-cash me-2"></i>{{ formation.frais_inscription }} MAD</span>
+                    {% endif %}
+                    {% if formation.nombre_places %}
+                    <span><i class="bi bi-people me-2"></i>{{ formation.places_restantes }}/{{ formation.nombre_places }} places</span>
+                    {% endif %}
+                </div>
+                <a href="{{ url_for('main.detail_formation', formation_id=formation.id) }}"
+                   class="btn btn-primary btn-sm btn-pill">
+                    <i class="bi bi-eye me-1"></i> Découvrir
+                </a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="empty-state">
+            <i class="bi bi-journal-x"></i>
+            <p>Aucune formation disponible pour le moment.</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

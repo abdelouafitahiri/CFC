@@ -1,0 +1,238 @@
+@startuml 02-DiagrammeClasses
+' =============================================================
+' Diagramme de Classes
+' Centre de Formation Continue (CFC)
+' Domaine + RBAC
+' =============================================================
+
+title Diagramme de Classes — Domaine & RBAC\nCentre de Formation Continue (CFC)
+
+skinparam classAttributeIconSize 0
+skinparam class {
+    BackgroundColor #FAFAFA
+    BorderColor #333333
+    ArrowColor #333333
+}
+
+' ========== ENUMERATIONS ==========
+
+enum RoleType <<enumeration>> {
+    SUPER_ADMIN
+    ADMIN_ETABLISSEMENT
+    COORDINATEUR
+    CANDIDAT
+}
+
+enum EtatFormation <<enumeration>> {
+    BROUILLON
+    PUBLIEE
+    ARCHIVEE
+}
+
+enum EtatInscription <<enumeration>> {
+    PRE_INSCRIPTION
+    DOSSIER_SOUMIS
+    EN_COURS_VALIDATION
+    ACCEPTEE
+    REFUSEE
+    INSCRIT
+}
+
+enum TypeNotification <<enumeration>> {
+    OUVERTURE_INSCRIPTIONS
+    FERMETURE_INSCRIPTIONS
+    DOSSIER_DEPOSE
+    INSCRIPTION_ACCEPTEE
+    INSCRIPTION_REFUSEE
+    RAPPEL
+}
+
+' ========== CLASSES PRINCIPALES ==========
+
+class Utilisateur <<User>> {
+    - id : Long
+    - nom : String
+    - prenom : String
+    - email : String {unique}
+    - motDePasse : String {hashed}
+    - telephone : String
+    - dateCreation : DateTime
+    - actif : Boolean
+    --
+    + seConnecter(email, mdp) : Boolean
+    + seDeconnecter() : void
+    + modifierProfil(données) : void
+    + reinitialiserMotDePasse(email) : void
+}
+
+class Role <<Role>> {
+    - id : Long
+    - type : RoleType
+    - description : String
+    --
+    + hasPermission(action : String) : Boolean
+}
+
+class Permission <<Permission>> {
+    - id : Long
+    - code : String {unique}
+    - description : String
+    --
+}
+
+class Etablissement <<Institution>> {
+    - id : Long
+    - nom : String
+    - code : String {unique}
+    - description : String
+    - adresse : String
+    - telephone : String
+    - email : String
+    - siteWeb : String
+    - logo : String
+    - actif : Boolean
+    --
+    + getFormations() : List<Formation>
+    + getAdministrateurs() : List<Utilisateur>
+}
+
+class Formation <<TrainingProgram>> {
+    - id : Long
+    - intitule : String
+    - description : String
+    - objectifs : String
+    - duree : Integer
+    - fraisInscription : Decimal
+    - capaciteMax : Integer
+    - etat : EtatFormation = BROUILLON
+    - dateCreation : DateTime
+    - datePublication : DateTime
+    - dateArchivage : DateTime
+    --
+    + publier() : void
+    + archiver() : void
+    + estPubliee() : Boolean
+    + getNombreInscrits() : Integer
+    + getPlacesDisponibles() : Integer
+}
+
+class PeriodeInscription <<RegistrationPeriod>> {
+    - id : Long
+    - dateOuverture : DateTime
+    - dateFermeture : DateTime
+    - inscriptionsOuvertes : Boolean
+    --
+    + ouvrir(dateOuverture, dateFermeture) : void
+    + fermer() : void
+    + estOuverte() : Boolean
+    + fermetureAutomatique() : void
+}
+
+class Inscription <<Registration>> {
+    - id : Long
+    - datePreInscription : DateTime
+    - dateSoumission : DateTime
+    - dateValidation : DateTime
+    - etat : EtatInscription = PRE_INSCRIPTION
+    - motifRefus : String
+    - commentaire : String
+    --
+    + soumettreDossier() : void
+    + valider(commentaire : String) : void
+    + refuser(motif : String) : void
+    + confirmerInscription() : void
+    + getEtat() : EtatInscription
+}
+
+class Document <<Document>> {
+    - id : Long
+    - nom : String
+    - type : String
+    - cheminFichier : String
+    - tailleFichier : Long
+    - dateDepot : DateTime
+    --
+    + telecharger() : File
+    + supprimer() : void
+}
+
+class Notification <<Notification>> {
+    - id : Long
+    - titre : String
+    - message : String
+    - type : TypeNotification
+    - dateEnvoi : DateTime
+    - lu : Boolean
+    --
+    + marquerCommeLu() : void
+    + envoyer() : void
+}
+
+class AnneeUniversitaire <<AcademicYear>> {
+    - id : Long
+    - libelle : String
+    - dateDebut : Date
+    - dateFin : Date
+    - active : Boolean
+    --
+    + activer() : void
+    + desactiver() : void
+}
+
+class Configuration <<Configuration>> {
+    - id : Long
+    - cle : String {unique}
+    - valeur : String
+    - description : String
+    --
+    + getValeur() : String
+    + setValeur(v : String) : void
+}
+
+' ========== ASSOCIATIONS ==========
+
+' --- Utilisateur <-> Role ---
+Utilisateur "1..*" -- "1..*" Role : possède >
+note on link : Un utilisateur peut avoir\nplusieurs rôles
+
+' --- Role <-> Permission ---
+Role "1..*" -- "0..*" Permission : accorde >
+
+' --- Établissement <-> Admin ---
+Etablissement "1" -- "1..*" Utilisateur : administré par >
+note on link : Admin Établissement\n(filtré par rôle)
+
+' --- Établissement <-> Formation ---
+Etablissement "1" *-- "0..*" Formation : contient >
+
+' --- Formation <-> Coordinateur ---
+Formation "1..*" -- "1..*" Utilisateur : coordonnée par >
+note on link : Coordinateur\n(filtré par rôle)
+
+' --- Formation <-> PériodeInscription ---
+Formation "1" *-- "0..1" PeriodeInscription : a une >
+
+' --- Formation <-> AnnéeUniversitaire ---
+Formation "0..*" -- "1" AnneeUniversitaire : appartient à >
+
+' --- Inscription <-> Formation ---
+Formation "1" -- "0..*" Inscription : reçoit >
+
+' --- Inscription <-> Candidat ---
+Utilisateur "1" -- "0..*" Inscription : soumet >
+note on link : Candidat\n(filtré par rôle)
+
+' --- Inscription <-> Document ---
+Inscription "1" *-- "0..*" Document : contient >
+
+' --- Inscription <-> Valideur ---
+Inscription "0..*" -- "0..1" Utilisateur : validée par >
+note on link : Admin Établissement\n(filtré par rôle)
+
+' --- Notification <-> Utilisateur ---
+Utilisateur "1" -- "0..*" Notification : reçoit >
+
+' --- Notification <-> Inscription ---
+Inscription "1" -- "0..*" Notification : génère >
+
+@enduml

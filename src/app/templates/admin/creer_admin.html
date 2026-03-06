@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Créer un admin — Admin{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center" data-aos="fade-up">
+    <div class="col-lg-8">
+        <div class="card cfc-card-static">
+            <!-- Header -->
+            <div class="text-center pt-4 pb-2">
+                <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
+                     style="width:56px;height:56px;background:linear-gradient(135deg,var(--cfc-primary),var(--cfc-secondary));">
+                    <i class="bi bi-person-plus-fill text-white fs-4"></i>
+                </div>
+                <h4 class="fw-bold mb-1">Créer un admin d'établissement</h4>
+                <p class="text-muted small mb-0">Remplissez les informations du nouvel administrateur</p>
+            </div>
+
+            <div class="card-body px-4 pb-4">
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">
+                                <i class="bi bi-person me-1 text-muted"></i>Prénom <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" name="prenom" required placeholder="Ex: Mohammed">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">
+                                <i class="bi bi-person me-1 text-muted"></i>Nom <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" name="nom" required placeholder="Ex: Alami">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">
+                            <i class="bi bi-envelope me-1 text-muted"></i>Email <span class="text-danger">*</span>
+                        </label>
+                        <input type="email" class="form-control" name="email" required placeholder="admin@exemple.ma">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">
+                            <i class="bi bi-lock me-1 text-muted"></i>Mot de passe <span class="text-danger">*</span>
+                        </label>
+                        <input type="password" class="form-control" name="mot_de_passe" required minlength="6"
+                               placeholder="Minimum 6 caractères">
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold small">
+                            <i class="bi bi-building me-1 text-muted"></i>Établissement <span class="text-danger">*</span>
+                        </label>
+                        <select class="form-select" name="etablissement_id" required>
+                            <option value="">— Choisir un établissement —</option>
+                            {% for etab in etablissements %}
+                            <option value="{{ etab.id }}">{{ etab.nom }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <hr class="my-3">
+                    <div class="d-flex gap-2 justify-content-end">
+                        <a href="{{ url_for('admin.lister_utilisateurs') }}" class="btn btn-ghost">
+                            <i class="bi bi-x-lg me-1"></i>Annuler
+                        </a>
+                        <button type="submit" class="btn btn-pill">
+                            <i class="bi bi-check-lg me-1"></i>Créer l'administrateur
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

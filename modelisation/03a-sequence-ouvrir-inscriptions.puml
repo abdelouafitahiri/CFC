@@ -1,0 +1,81 @@
+@startuml 03a-SequenceOuvrirInscriptions
+' =============================================================
+' Diagramme de Séquence A : Coordinateur ouvre les inscriptions
+' =============================================================
+
+title Séquence A \u2014 Coordinateur ouvre les inscriptions d'une formation
+
+skinparam sequence {
+    ArrowColor #2196F3
+    LifeLineBorderColor #333333
+    ParticipantBackgroundColor #E3F2FD
+    ParticipantBorderColor #1565C0
+}
+
+actor "Coordinateur" as COORD #2196F3
+participant "Interface Web" as UI
+participant "Contrôleur Formation" as CTRL
+participant "Service Formation" as SVC
+participant "Service Inscription" as ISVC
+database "Base de Données" as DB
+participant "Service Notification" as NOTIF
+
+== Authentification ==
+COORD -> UI : Se connecter
+UI -> CTRL : POST /api/auth/login
+CTRL --> UI : Token JWT + rôle COORDINATEUR
+UI --> COORD : Tableau de bord Coordinateur
+
+== Accès à la formation ==
+COORD -> UI : Sélectionner "Mes Formations"
+UI -> CTRL : GET /api/formations/mes-formations
+CTRL -> SVC : getFormationsCoordinateur(coordId)
+SVC -> DB : SELECT * FROM formation\nWHERE coordinateur_id = ?
+DB --> SVC : Liste des formations
+SVC --> CTRL : List<Formation>
+CTRL --> UI : Afficher la liste
+UI --> COORD : Liste des formations assignées
+
+== Ouvrir les inscriptions ==
+COORD -> UI : Sélectionner une formation
+UI --> COORD : Détails formation + formulaire période
+
+COORD -> UI : Saisir dates :\n- dateOuverture = 2026-03-15\n- dateFermeture = 2026-05-15
+UI -> CTRL : POST /api/formations/{id}/ouvrir-inscriptions
+note right
+  Body :
+  { "dateOuverture": "2026-03-15",
+    "dateFermeture": "2026-05-15" }
+end note
+
+CTRL -> SVC : ouvrirInscriptions(formationId, dates)
+
+== Vérifications ==
+SVC -> DB : SELECT etat FROM formation WHERE id = ?
+DB --> SVC : etat = "PUBLIEE"
+
+alt Formation non publiée
+    SVC --> CTRL : Erreur : "Formation non publiée"
+    CTRL --> UI : HTTP 400 \u2014 Formation doit être publiée
+    UI --> COORD : Erreur : formation non publiée
+else Formation publiée
+    SVC -> ISVC : creerPeriodeInscription(formationId, dateOuv, dateFerm)
+    ISVC -> DB : INSERT INTO periode_inscription\n(formation_id, date_ouverture,\ndate_fermeture, inscriptions_ouvertes=true)
+    DB --> ISVC : OK — Période créée
+    ISVC --> SVC : PeriodeInscription créée
+
+    SVC -> DB : UPDATE formation\nSET inscriptions_ouvertes = true\nWHERE id = ?
+    DB --> SVC : OK
+
+    == Notification automatique ==
+    SVC -> NOTIF : notifierOuvertureInscriptions(formation)
+    NOTIF -> DB : INSERT INTO notification\n(type=OUVERTURE_INSCRIPTIONS, ...)
+    DB --> NOTIF : OK
+    NOTIF --> SVC : Notifications envoyées
+
+    SVC --> CTRL : Succès : inscriptions ouvertes
+    CTRL --> UI : HTTP 200 — Inscriptions ouvertes
+    UI --> COORD : Inscriptions ouvertes\ndu 15/03/2026 au 15/05/2026
+end
+
+@enduml

@@ -1,0 +1,90 @@
+@startuml 03d-SequenceFermetureAutomatique
+' =============================================================
+' Diagramme de Séquence D : Fermeture automatique des inscriptions
+' =============================================================
+
+title Séquence D \u2014 Fermeture automatique des inscriptions à date de fin
+
+skinparam sequence {
+    ArrowColor #9C27B0
+    LifeLineBorderColor #333333
+    ParticipantBackgroundColor #F3E5F5
+    ParticipantBorderColor #6A1B9A
+}
+
+actor "Système (Cron Job)" as CRON #9C27B0
+participant "Planificateur" as SCHED
+participant "Service Inscription" as INS_SVC
+participant "Service Formation" as FORM_SVC
+database "Base de Données" as DB
+participant "Service Notification" as NOTIF
+participant "Service Log" as LOG
+
+== Déclenchement du Job ==
+note over CRON : Le job s'exécute tous les jours\nà 00:00 (minuit)\n\nCron expression: 0 0 0 * * ?
+CRON -> SCHED : Tick — 2026-05-16 00:00:00
+
+SCHED -> INS_SVC : fermerInscriptionsExpirees()
+activate INS_SVC
+
+== Recherche des périodes expirées ==
+INS_SVC -> DB : SELECT p.*, f.id as formation_id, f.intitule\nFROM periode_inscription p\nJOIN formation f ON p.formation_id = f.id\nWHERE p.inscriptions_ouvertes = true\nAND p.date_fermeture <= NOW()
+DB --> INS_SVC : Liste des périodes expirées\n(ex: 3 formations trouvées)
+
+alt Aucune période expirée
+    INS_SVC -> LOG : log("Aucune inscription à fermer")
+    LOG --> INS_SVC : OK
+    INS_SVC --> SCHED : 0 formations fermées
+else Périodes expirées trouvées
+
+    loop Pour chaque période expirée
+        note over INS_SVC : Formation "Master IA" (id=42)\nDate fermeture: 2026-05-15 23:59:59
+
+        ' --- Fermer la période ---
+        INS_SVC -> DB : UPDATE periode_inscription\nSET inscriptions_ouvertes = false\nWHERE id = ?
+        DB --> INS_SVC : OK
+
+        ' --- Mettre à jour la formation ---
+        INS_SVC -> FORM_SVC : marquerInscriptionsFermees(formationId)
+        FORM_SVC -> DB : UPDATE formation\nSET inscriptions_ouvertes = false\nWHERE id = ?
+        DB --> FORM_SVC : OK
+        FORM_SVC --> INS_SVC : OK
+
+        ' --- Gérer les pré-inscriptions incomplètes ---
+        INS_SVC -> DB : SELECT * FROM inscription\nWHERE formation_id = ?\nAND etat = 'PRE_INSCRIPTION'
+        DB --> INS_SVC : Pré-inscriptions incomplètes (ex: 5 dossiers)
+
+        loop Pour chaque pré-inscription incomplète
+            INS_SVC -> DB : UPDATE inscription\nSET etat = 'REFUSEE',\nmotif_refus = 'Dossier non soumis\navant fermeture des inscriptions'\nWHERE id = ?
+            DB --> INS_SVC : OK
+
+            INS_SVC -> NOTIF : notifierFermeturePeriode(candidat, formation)
+            NOTIF -> DB : INSERT INTO notification\n(type=FERMETURE_INSCRIPTIONS,\nmessage="Les inscriptions pour\nla formation X sont fermées.\nVotre dossier incomplet\na été automatiquement refusé.")
+            DB --> NOTIF : OK
+            NOTIF --> INS_SVC : Notification envoyée
+        end
+
+        ' --- Notifier le coordinateur ---
+        INS_SVC -> NOTIF : notifierCoordinateurFermeture(formation)
+        NOTIF -> DB : INSERT INTO notification\n(destinataire=coordinateur_id,\ntype=FERMETURE_INSCRIPTIONS,\nmessage="Les inscriptions de votre\nformation X sont maintenant fermées.\nNombre total de dossiers soumis: Y")
+        DB --> NOTIF : OK
+        NOTIF --> INS_SVC : OK
+
+        ' --- Notifier l'admin d'établissement ---
+        INS_SVC -> NOTIF : notifierAdminFermeture(formation)
+        NOTIF -> DB : INSERT INTO notification\n(destinataire=admin_etablissement_id,\ntype=FERMETURE_INSCRIPTIONS)
+        DB --> NOTIF : OK
+        NOTIF --> INS_SVC : OK
+
+        ' --- Log ---
+        INS_SVC -> LOG : log("Formation id=42 : inscriptions fermées,\n5 pré-inscriptions incomplètes refusées")
+        LOG --> INS_SVC : OK
+    end
+
+    INS_SVC --> SCHED : 3 formations fermées avec succès
+    deactivate INS_SVC
+end
+
+SCHED --> CRON : Job terminé — Rapport :\n3 formations fermées\n12 notifications envoyées
+
+@enduml

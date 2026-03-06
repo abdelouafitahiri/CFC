@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}{{ formation.intitule }} — Coordinateur{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" data-aos="fade-down">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('coordinateur.dashboard') }}">Mes formations</a></li>
+        <li class="breadcrumb-item active">{{ formation.intitule }}</li>
+    </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-center mb-4" data-aos="fade-down">
+    <h3 class="fw-bold mb-0">{{ formation.intitule }}</h3>
+    <div>
+        {% if formation.est_publiee and not formation.inscriptions_ouvertes %}
+        <a href="{{ url_for('coordinateur.ouvrir_inscriptions', formation_id=formation.id) }}"
+           class="btn btn-success btn-pill">
+            <i class="bi bi-door-open me-1"></i> Ouvrir les inscriptions
+        </a>
+        {% elif formation.inscriptions_ouvertes %}
+        <form method="POST"
+              action="{{ url_for('coordinateur.fermer_inscriptions', formation_id=formation.id) }}"
+              class="d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-warning btn-pill">
+                <i class="bi bi-door-closed me-1"></i> Fermer les inscriptions
+            </button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Stats row -->
+<div class="row g-4 mb-5" data-aos="fade-up">
+    <div class="col-md-3">
+        <div class="stat-card stat-primary">
+            <i class="bi bi-people stat-icon"></i>
+            <div class="stat-number">{{ inscriptions|length }}</div>
+            <div class="stat-label">Total inscriptions</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card stat-secondary">
+            <i class="bi bi-person-workspace stat-icon"></i>
+            <div class="stat-number">{{ formation.nombre_places or '∞' }}</div>
+            <div class="stat-label">Places</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card {{ 'stat-success' if formation.inscriptions_ouvertes else 'stat-danger' }}">
+            <i class="bi bi-{{ 'door-open' if formation.inscriptions_ouvertes else 'door-closed' }} stat-icon"></i>
+            <div class="stat-number" style="font-size:1.2rem;">{{ 'Ouvertes' if formation.inscriptions_ouvertes else 'Fermées' }}</div>
+            <div class="stat-label">Inscriptions</div>
+        </div>
+    </div>
+    {% if formation.periode_inscription %}
+    <div class="col-md-3">
+        <div class="stat-card stat-warning">
+            <i class="bi bi-calendar3 stat-icon"></i>
+            <div style="font-size:.85rem;font-weight:600;">{{ formation.periode_inscription.date_ouverture.strftime('%d/%m/%Y') }}</div>
+            <div style="font-size:.85rem;font-weight:600;">{{ formation.periode_inscription.date_fermeture.strftime('%d/%m/%Y') }}</div>
+            <div class="stat-label">Période</div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Inscriptions list -->
+<div data-aos="fade-up">
+    <div class="section-header mb-3">
+        <div class="section-icon" style="background:linear-gradient(135deg,#4f46e5,#7c3aed);">
+            <i class="bi bi-list-check"></i>
+        </div>
+        <h4>Inscriptions</h4>
+        <div class="section-line"></div>
+    </div>
+    {% if inscriptions %}
+    <table class="table cfc-table">
+        <thead>
+            <tr><th>Candidat</th><th>Email</th><th>État</th><th>Date</th></tr>
+        </thead>
+        <tbody>
+            {% for insc in inscriptions %}
+            <tr>
+                <td class="fw-semibold">{{ insc.candidat.nom_complet }}</td>
+                <td style="font-size:.88rem;color:var(--cfc-gray);">{{ insc.candidat.email }}</td>
+                <td><span class="badge" style="background:rgba(79,70,229,.1);color:var(--cfc-primary);">{{ insc.etat.value }}</span></td>
+                <td style="font-size:.88rem;color:var(--cfc-gray);">{{ insc.date_preinscription.strftime('%d/%m/%Y') }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <i class="bi bi-inbox"></i>
+        <p>Aucune inscription pour cette formation.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

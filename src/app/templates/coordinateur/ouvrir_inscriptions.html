@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Ouvrir les inscriptions — Coordinateur{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" data-aos="fade-down">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('coordinateur.dashboard') }}">Mes formations</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('coordinateur.detail_formation', formation_id=formation.id) }}">{{ formation.intitule }}</a></li>
+        <li class="breadcrumb-item active">Ouvrir les inscriptions</li>
+    </ol>
+</nav>
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="text-center mb-4" data-aos="fade-down">
+            <div style="width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,var(--cfc-success),#06b6d4);display:inline-flex;align-items:center;justify-content:center;margin-bottom:1rem;">
+                <i class="bi bi-door-open" style="font-size:1.5rem;color:#fff;"></i>
+            </div>
+            <h3 class="fw-bold">Ouvrir les inscriptions</h3>
+            <p class="text-muted" style="font-size:.9rem;">Formation : <strong>{{ formation.intitule }}</strong></p>
+        </div>
+
+        <div class="card cfc-card-static" data-aos="fade-up">
+            <div class="card-body p-4">
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <div class="mb-3">
+                        <label class="form-label">Date d'ouverture *</label>
+                        <input type="datetime-local" class="form-control" name="date_ouverture" required
+                               {% if formation.periode_inscription %}
+                               value="{{ formation.periode_inscription.date_ouverture.strftime('%Y-%m-%dT%H:%M') }}"
+                               {% endif %}>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Date de fermeture *</label>
+                        <input type="datetime-local" class="form-control" name="date_fermeture" required
+                               {% if formation.periode_inscription %}
+                               value="{{ formation.periode_inscription.date_fermeture.strftime('%Y-%m-%dT%H:%M') }}"
+                               {% endif %}>
+                    </div>
+
+                    <div class="alert alert-info border-0" style="background:rgba(14,165,233,.08);color:#0369a1;border-radius:var(--cfc-radius-sm);font-size:.88rem;">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Les inscriptions seront automatiquement fermées le jour suivant la date de fermeture
+                        par le système (job planifié à minuit).
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success btn-pill">
+                            <i class="bi bi-door-open me-1"></i> Ouvrir les inscriptions
+                        </button>
+                        <a href="{{ url_for('coordinateur.detail_formation', formation_id=formation.id) }}"
+                           class="btn btn-ghost">Annuler</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

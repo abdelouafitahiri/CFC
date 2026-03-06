@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CFC - Centre de Formation Continue{% endblock %}</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- AOS Animations -->
+    <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --cfc-primary: #4f46e5;
+            --cfc-primary-light: #818cf8;
+            --cfc-primary-dark: #3730a3;
+            --cfc-secondary: #0ea5e9;
+            --cfc-accent: #f59e0b;
+            --cfc-success: #10b981;
+            --cfc-danger: #ef4444;
+            --cfc-warning: #f59e0b;
+            --cfc-dark: #0f172a;
+            --cfc-gray: #64748b;
+            --cfc-light: #f1f5f9;
+            --cfc-white: #ffffff;
+            --cfc-radius: 16px;
+            --cfc-radius-sm: 10px;
+            --cfc-radius-xs: 6px;
+            --cfc-shadow: 0 1px 3px rgba(0,0,0,.06), 0 6px 16px rgba(0,0,0,.04);
+            --cfc-shadow-md: 0 4px 12px rgba(0,0,0,.08), 0 12px 28px rgba(0,0,0,.06);
+            --cfc-shadow-lg: 0 8px 24px rgba(0,0,0,.1), 0 24px 48px rgba(0,0,0,.08);
+            --cfc-transition: all 0.3s cubic-bezier(.4,0,.2,1);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--cfc-light);
+            color: var(--cfc-dark);
+            line-height: 1.7;
+            letter-spacing: -0.01em;
+        }
+
+        /* ── Navbar Modern ── */
+        .cfc-navbar {
+            background: rgba(15, 23, 42, 0.95) !important;
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-bottom: 1px solid rgba(255,255,255,.06);
+            padding: 0.6rem 0;
+            transition: var(--cfc-transition);
+        }
+        .cfc-navbar.scrolled {
+            box-shadow: 0 4px 30px rgba(0,0,0,.15);
+        }
+        .cfc-navbar .navbar-brand {
+            font-weight: 800;
+            font-size: 1.3rem;
+            letter-spacing: -0.03em;
+            background: linear-gradient(135deg, #818cf8, #38bdf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .cfc-navbar .navbar-brand i {
+            -webkit-text-fill-color: #818cf8;
+        }
+        .cfc-navbar .nav-link {
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: rgba(255,255,255,.7) !important;
+            padding: 0.5rem 1rem !important;
+            border-radius: var(--cfc-radius-xs);
+            transition: var(--cfc-transition);
+        }
+        .cfc-navbar .nav-link:hover {
+            color: #fff !important;
+            background: rgba(255,255,255,.08);
+        }
+        .cfc-navbar .btn-glow {
+            background: linear-gradient(135deg, var(--cfc-primary), var(--cfc-secondary));
+            border: none;
+            color: #fff;
+            font-weight: 600;
+            font-size: 0.85rem;
+            padding: 0.45rem 1.2rem;
+            border-radius: 50px;
+            transition: var(--cfc-transition);
+            box-shadow: 0 2px 10px rgba(79,70,229,.3);
+        }
+        .cfc-navbar .btn-glow:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 20px rgba(79,70,229,.5);
+            color: #fff;
+        }
+        .cfc-navbar .notif-icon {
+            position: relative;
+        }
+        .cfc-navbar .notif-icon .notif-dot {
+            position: absolute;
+            top: 4px; right: 6px;
+            width: 8px; height: 8px;
+            background: var(--cfc-danger);
+            border-radius: 50%;
+            border: 2px solid var(--cfc-dark);
+        }
+        .cfc-navbar .dropdown-menu {
+            border: none;
+            border-radius: var(--cfc-radius-sm);
+            box-shadow: var(--cfc-shadow-lg);
+            padding: 0.5rem;
+            margin-top: 0.5rem;
+        }
+        .cfc-navbar .dropdown-item {
+            border-radius: var(--cfc-radius-xs);
+            padding: 0.55rem 1rem;
+            font-size: 0.9rem;
+            transition: var(--cfc-transition);
+        }
+        .cfc-navbar .dropdown-item:hover {
+            background: var(--cfc-light);
+        }
+        .cfc-navbar .user-avatar {
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--cfc-primary), var(--cfc-secondary));
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.8rem;
+            margin-right: 0.4rem;
+        }
+
+        /* ── Cards Modern ── */
+        .card, .cfc-card {
+            border: none;
+            border-radius: var(--cfc-radius);
+            box-shadow: var(--cfc-shadow);
+            transition: var(--cfc-transition);
+            overflow: hidden;
+            background: var(--cfc-white);
+        }
+        .card:hover, .cfc-card:hover {
+            box-shadow: var(--cfc-shadow-md);
+            transform: translateY(-2px);
+        }
+        .cfc-card-static { transition: none; }
+        .cfc-card-static:hover { transform: none; box-shadow: var(--cfc-shadow); }
+        .card-header {
+            background: transparent;
+            border-bottom: 1px solid rgba(0,0,0,.04);
+            font-weight: 600;
+        }
+
+        /* ── Stat Cards ── */
+        .stat-card {
+            border-radius: var(--cfc-radius);
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+            color: #fff;
+        }
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: -30%; right: -20%;
+            width: 120px; height: 120px;
+            border-radius: 50%;
+            background: rgba(255,255,255,.12);
+        }
+        .stat-card .stat-number {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1;
+        }
+        .stat-card .stat-label {
+            font-size: 0.85rem;
+            opacity: 0.85;
+            font-weight: 500;
+            margin-top: 0.3rem;
+        }
+        .stat-card .stat-icon {
+            font-size: 2.5rem;
+            opacity: 0.3;
+            position: absolute;
+            right: 1.2rem; top: 1.2rem;
+        }
+        .stat-primary { background: linear-gradient(135deg, #4f46e5, #7c3aed); }
+        .stat-secondary { background: linear-gradient(135deg, #0ea5e9, #06b6d4); }
+        .stat-success { background: linear-gradient(135deg, #10b981, #059669); }
+        .stat-warning { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .stat-danger { background: linear-gradient(135deg, #ef4444, #dc2626); }
+
+        /* ── Badges Modern ── */
+        .badge {
+            font-weight: 600;
+            font-size: 0.72rem;
+            letter-spacing: 0.02em;
+            padding: 0.35em 0.75em;
+            border-radius: 50px;
+        }
+        .badge-brouillon { background: rgba(100,116,139,.12); color: #475569; }
+        .badge-publiee { background: rgba(16,185,129,.12); color: #059669; }
+        .badge-archivee { background: rgba(239,68,68,.12); color: #dc2626; }
+        .badge-preinscription { background: rgba(79,70,229,.12); color: #4f46e5; }
+        .badge-soumis { background: rgba(245,158,11,.12); color: #b45309; }
+        .badge-validation { background: rgba(249,115,22,.12); color: #c2410c; }
+        .badge-acceptee { background: rgba(16,185,129,.12); color: #059669; }
+        .badge-refusee { background: rgba(239,68,68,.12); color: #dc2626; }
+        .badge-inscrit { background: rgba(14,165,233,.12); color: #0284c7; }
+        .badge-ouvert { background: rgba(16,185,129,.12); color: #059669; }
+
+        /* ── Buttons Modern ── */
+        .btn {
+            font-weight: 600;
+            font-size: 0.88rem;
+            border-radius: var(--cfc-radius-sm);
+            padding: 0.5rem 1.2rem;
+            transition: var(--cfc-transition);
+            letter-spacing: -0.01em;
+        }
+        .btn:hover { transform: translateY(-1px); }
+        .btn-primary {
+            background: var(--cfc-primary);
+            border-color: var(--cfc-primary);
+        }
+        .btn-primary:hover {
+            background: var(--cfc-primary-dark);
+            border-color: var(--cfc-primary-dark);
+            box-shadow: 0 4px 14px rgba(79,70,229,.35);
+        }
+        .btn-success {
+            background: var(--cfc-success);
+            border-color: var(--cfc-success);
+        }
+        .btn-success:hover {
+            box-shadow: 0 4px 14px rgba(16,185,129,.35);
+        }
+        .btn-outline-primary {
+            color: var(--cfc-primary);
+            border-color: rgba(79,70,229,.3);
+        }
+        .btn-outline-primary:hover {
+            background: var(--cfc-primary);
+            border-color: var(--cfc-primary);
+            box-shadow: 0 4px 14px rgba(79,70,229,.25);
+        }
+        .btn-ghost {
+            background: transparent;
+            border: none;
+            color: var(--cfc-gray);
+            padding: 0.5rem 0.8rem;
+        }
+        .btn-ghost:hover { background: var(--cfc-light); color: var(--cfc-dark); }
+        .btn-pill { border-radius: 50px; }
+
+        /* ── Tables Modern ── */
+        .table { --bs-table-bg: transparent; }
+        .cfc-table {
+            border-collapse: separate;
+            border-spacing: 0 0.5rem;
+        }
+        .cfc-table thead th {
+            background: transparent;
+            border: none;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--cfc-gray);
+            font-weight: 600;
+            padding: 0.75rem 1rem;
+        }
+        .cfc-table tbody tr {
+            background: var(--cfc-white);
+            box-shadow: var(--cfc-shadow);
+            border-radius: var(--cfc-radius-sm);
+            transition: var(--cfc-transition);
+        }
+        .cfc-table tbody tr:hover {
+            box-shadow: var(--cfc-shadow-md);
+            transform: translateY(-1px);
+        }
+        .cfc-table td {
+            border: none;
+            padding: 1rem;
+            vertical-align: middle;
+        }
+        .cfc-table td:first-child { border-radius: var(--cfc-radius-sm) 0 0 var(--cfc-radius-sm); }
+        .cfc-table td:last-child { border-radius: 0 var(--cfc-radius-sm) var(--cfc-radius-sm) 0; }
+
+        /* ── Hero Modern ── */
+        .hero-section {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #0ea5e9 100%);
+            color: white;
+            padding: 5rem 0 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+        .hero-section .hero-content { position: relative; z-index: 1; }
+        .hero-section h1 {
+            font-weight: 800;
+            font-size: 3rem;
+            letter-spacing: -0.04em;
+            line-height: 1.1;
+        }
+        .hero-section .lead {
+            font-size: 1.15rem;
+            opacity: 0.9;
+            font-weight: 400;
+        }
+        .hero-blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.3;
+        }
+        .hero-blob-1 { width: 300px; height: 300px; background: #818cf8; top: -100px; right: 10%; }
+        .hero-blob-2 { width: 200px; height: 200px; background: #38bdf8; bottom: -80px; left: 5%; }
+
+        /* ── Flash Messages ── */
+        .alert {
+            border: none;
+            border-radius: var(--cfc-radius-sm);
+            font-weight: 500;
+            font-size: 0.9rem;
+            box-shadow: var(--cfc-shadow);
+        }
+
+        /* ── Form Controls ── */
+        .form-control, .form-select {
+            border-radius: var(--cfc-radius-sm);
+            border: 2px solid #e2e8f0;
+            padding: 0.65rem 1rem;
+            font-size: 0.9rem;
+            transition: var(--cfc-transition);
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: var(--cfc-primary-light);
+            box-shadow: 0 0 0 4px rgba(79,70,229,.1);
+        }
+        .form-label {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--cfc-dark);
+            margin-bottom: 0.4rem;
+        }
+
+        /* ── Section Headers ── */
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+        .section-header h2, .section-header h3, .section-header h4 {
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin: 0;
+        }
+        .section-header .section-icon {
+            width: 42px; height: 42px;
+            border-radius: var(--cfc-radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            color: #fff;
+            flex-shrink: 0;
+        }
+        .section-header .section-line {
+            flex: 1;
+            height: 2px;
+            background: linear-gradient(90deg, #e2e8f0, transparent);
+            margin-left: 0.5rem;
+        }
+
+        /* ── Breadcrumb Modern ── */
+        .breadcrumb {
+            background: transparent;
+            padding: 0;
+            font-size: 0.85rem;
+        }
+        .breadcrumb-item a {
+            color: var(--cfc-primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .breadcrumb-item.active { color: var(--cfc-gray); }
+
+        /* ── Empty State ── */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--cfc-gray);
+        }
+        .empty-state i {
+            font-size: 3rem;
+            opacity: 0.3;
+            display: block;
+            margin-bottom: 1rem;
+        }
+
+        /* ── Footer Modern ── */
+        .cfc-footer {
+            background: var(--cfc-dark);
+            color: rgba(255,255,255,.5);
+            padding: 2.5rem 0;
+            margin-top: 4rem;
+            font-size: 0.88rem;
+        }
+        .cfc-footer a { color: rgba(255,255,255,.7); text-decoration: none; }
+        .cfc-footer a:hover { color: #fff; }
+        .cfc-footer .footer-brand {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: rgba(255,255,255,.8);
+        }
+
+        /* ── Misc ── */
+        .page-header {
+            margin-bottom: 2rem;
+        }
+        .page-header h2 {
+            font-weight: 700;
+            font-size: 1.6rem;
+            letter-spacing: -0.02em;
+        }
+        .tag-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.25rem 0.7rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #e2e8f0, transparent);
+            margin: 1.5rem 0;
+        }
+
+        /* ── Scroll animations ── */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-in {
+            animation: fadeInUp 0.5s ease forwards;
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 768px) {
+            .hero-section { padding: 3rem 0 2.5rem; }
+            .hero-section h1 { font-size: 2rem; }
+            .stat-card .stat-number { font-size: 1.5rem; }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <!-- ═══ Navbar ═══ -->
+    <nav class="navbar navbar-expand-lg cfc-navbar fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('main.index') }}">
+                <i class="bi bi-mortarboard-fill"></i> CFC USMS
+            </a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('main.index') }}">
+                            <i class="bi bi-house-door"></i> Accueil
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('main.catalogue') }}">
+                            <i class="bi bi-grid-3x3-gap"></i> Catalogue
+                        </a>
+                    </li>
+                </ul>
+
+                <ul class="navbar-nav align-items-center gap-1">
+                    {% if current_user.is_authenticated %}
+                        <!-- Notifications -->
+                        <li class="nav-item">
+                            <a class="nav-link notif-icon" href="{{ url_for('notification.liste') }}">
+                                <i class="bi bi-bell"></i>
+                                <span class="notif-dot" id="notif-badge" style="display:none;"></span>
+                            </a>
+                        </li>
+                        <!-- Menu utilisateur -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button"
+                               data-bs-toggle="dropdown">
+                                <span class="user-avatar">{{ current_user.prenom[0] }}</span>
+                                {{ current_user.prenom }}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li class="px-3 py-2">
+                                    <div class="fw-semibold" style="font-size:.9rem">{{ current_user.nom_complet }}</div>
+                                    <div class="text-muted" style="font-size:.78rem">{{ current_user.email }}</div>
+                                </li>
+                                <li><hr class="dropdown-divider my-1"></li>
+                                {% if current_user.is_super_admin %}
+                                <li><a class="dropdown-item" href="{{ url_for('admin.dashboard') }}">
+                                    <i class="bi bi-shield-lock me-2"></i>Administration
+                                </a></li>
+                                {% elif current_user.is_admin_etablissement %}
+                                <li><a class="dropdown-item" href="{{ url_for('admin.dashboard_etablissement') }}">
+                                    <i class="bi bi-building me-2"></i>Mon établissement
+                                </a></li>
+                                {% elif current_user.is_coordinateur %}
+                                <li><a class="dropdown-item" href="{{ url_for('coordinateur.dashboard') }}">
+                                    <i class="bi bi-clipboard2-check me-2"></i>Mes formations
+                                </a></li>
+                                {% endif %}
+                                {% if current_user.is_candidat %}
+                                <li><a class="dropdown-item" href="{{ url_for('candidat.dashboard') }}">
+                                    <i class="bi bi-person me-2"></i>Mon espace
+                                </a></li>
+                                {% endif %}
+                                <li><a class="dropdown-item" href="{{ url_for('notification.liste') }}">
+                                    <i class="bi bi-bell me-2"></i>Notifications
+                                </a></li>
+                                <li><hr class="dropdown-divider my-1"></li>
+                                <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}">
+                                    <i class="bi bi-box-arrow-right me-2"></i>Déconnexion
+                                </a></li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('auth.login') }}">
+                                Connexion
+                            </a>
+                        </li>
+                        <li class="nav-item ms-1">
+                            <a class="btn btn-glow btn-sm" href="{{ url_for('auth.inscription') }}">
+                                <i class="bi bi-person-plus me-1"></i> S'inscrire
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Spacer for fixed navbar -->
+    <div style="height: 64px;"></div>
+
+    <!-- ═══ Messages Flash ═══ -->
+    <div class="container mt-3">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        <i class="bi bi-{% if category == 'success' %}check-circle{% elif category == 'danger' %}exclamation-triangle{% elif category == 'warning' %}exclamation-circle{% else %}info-circle{% endif %} me-2"></i>
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- ═══ Contenu ═══ -->
+    <main class="container my-4">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- ═══ Footer ═══ -->
+    <footer class="cfc-footer">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <div class="footer-brand mb-2">
+                        <i class="bi bi-mortarboard-fill me-1"></i> CFC USMS
+                    </div>
+                    <p class="mb-0">Centre de Formation Continue<br>
+                    Université Sultan Moulay Slimane — Béni Mellal</p>
+                </div>
+                <div class="col-md-6 text-md-end mt-3 mt-md-0">
+                    <p class="mb-1 small">&copy; 2025-2026 Tous droits réservés.</p>
+                    <div class="d-flex gap-3 justify-content-md-end">
+                        <a href="#"><i class="bi bi-globe"></i> Site USMS</a>
+                        <a href="#"><i class="bi bi-envelope"></i> Contact</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- AOS -->
+    <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+    <script>
+        AOS.init({ duration: 600, once: true, offset: 50 });
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', function() {
+            const nav = document.querySelector('.cfc-navbar');
+            if (window.scrollY > 20) nav.classList.add('scrolled');
+            else nav.classList.remove('scrolled');
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

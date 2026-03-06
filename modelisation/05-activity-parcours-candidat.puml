@@ -1,0 +1,192 @@
+@startuml 05-ActiviteParcoursCandidat
+' =============================================================
+' Diagramme d'Activités : Parcours complet du Candidat
+' =============================================================
+
+title Diagramme d'Activités \u2014 Parcours Candidat
+
+skinparam activity {
+    BackgroundColor #FFF3E0
+    BorderColor #E65100
+    ArrowColor #FF9800
+    StartColor #4CAF50
+    EndColor #F44336
+    DiamondBackgroundColor #FFECB3
+}
+
+start
+
+:Accéder au site CFC;
+
+if (Possède un compte ?) then (Non)
+    :Créer un compte candidat;
+    :Renseigner informations personnelles
+    ----
+    nom, prénom, email, téléphone;
+    :Recevoir email de confirmation;
+    :Confirmer le compte;
+else (Oui)
+endif
+
+:Se connecter
+----
+email + mot de passe;
+
+if (Authentification réussie ?) then (Non)
+    :Afficher erreur;
+    if (Mot de passe oublié ?) then (Oui)
+        :Réinitialiser mot de passe;
+        :Recevoir lien par email;
+    else (Non)
+    endif
+    stop
+else (Oui)
+endif
+
+:Accéder au tableau de bord candidat;
+
+fork
+    :Consulter le catalogue des formations
+    ----
+    Filtrer par établissement,
+    domaine, dates;
+fork again
+    :Consulter ses inscriptions;
+fork again
+    :Consulter ses notifications;
+end fork
+
+:Sélectionner une formation;
+
+:Consulter les détails de la formation
+----
+intitulé, objectifs, durée,
+frais, places disponibles,
+dates d'inscription;
+
+if (Inscriptions ouvertes ?) then (Non)
+    :Afficher message
+    "Inscriptions fermées";
+    note right
+      Formation publiée MAIS
+      période d'inscription
+      non ouverte ou dépassée
+    end note
+    stop
+else (Oui)
+endif
+
+if (Places disponibles ?) then (Non)
+    :Afficher message
+    "Formation complète";
+    stop
+else (Oui)
+endif
+
+:Se pré-inscrire à la formation
+----
+Confirmer la volonté
+de s'inscrire;
+
+:Recevoir confirmation de pré-inscription;
+note right
+  **État inscription :**
+  PRE_INSCRIPTION
+end note
+
+:Préparer le dossier de candidature;
+
+partition "Dépôt du dossier" {
+    :Remplir le formulaire d'inscription
+    ----
+    informations complémentaires,
+    parcours académique,
+    expérience professionnelle;
+
+    repeat
+        :Joindre les documents requis
+        ----
+        CV, diplômes, relevés de notes,
+        lettre de motivation, photo...;
+    backward:Compléter les documents manquants;
+    repeat while (Tous les documents requis joints ?) is (Non) not (Oui)
+
+    :Soumettre le dossier;
+}
+
+:Recevoir accusé de réception
+----
+Email + notification système;
+note right
+  **État inscription :**
+  DOSSIER_SOUMIS
+  ----
+  L'admin d'établissement
+  est notifié
+end note
+
+:Attendre la décision;
+
+note right
+  **État inscription :**
+  EN_COURS_VALIDATION
+  ----
+  Le candidat peut suivre
+  l'état en temps réel
+end note
+
+:Recevoir la notification de décision;
+
+if (Décision ?) then (Acceptée)
+    :Recevoir notification d'acceptation
+    ----
+    "Félicitations ! Votre candidature
+    a été acceptée.";
+    note right
+      **État :** ACCEPTEE
+    end note
+
+    :Confirmer l'inscription finale
+    ----
+    Paiement des frais d'inscription
+    (si applicable);
+
+    if (Confirmation effectuée ?) then (Oui)
+        :Inscription finalisée
+        ----
+        Accès à l'espace étudiant;
+        note right
+          **État :** INSCRIT
+        end note
+        #LightGreen:Parcours terminé avec succès;
+    else (Non)
+        :Relance automatique;
+    endif
+
+else (Refusée)
+    :Recevoir notification de refus
+    ----
+    Motif du refus communiqué;
+    note right
+      **État :** REFUSEE
+    end note
+    
+    #LightCoral:Parcours terminé — candidature refusée;
+endif
+
+stop
+
+' === Légende ===
+legend bottom
+  |= Swimlane |= Description |
+  | Candidat | Toutes les actions sont réalisées par le candidat |
+  | Système | Les notifications sont générées automatiquement |
+  | Admin Établissement | Valide ou refuse le dossier (hors diagramme) |
+  ----
+  **Règles métier :**
+  - Inscription possible UNIQUEMENT si formation publiée ET période ouverte
+  - Documents obligatoires vérifiés avant soumission
+  - Notification à chaque changement d'état
+endlegend
+
+@enduml
